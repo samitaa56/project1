@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
@@ -15,6 +15,31 @@ function AddCycleHistory() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [successMsg, setSuccessMsg] = useState("");
+    const [cycleCount, setCycleCount] = useState(null);
+
+    // fetch existing cycle count and redirect if already enough
+    useEffect(() => {
+      const token =
+        localStorage.getItem("access") ||
+        localStorage.getItem("access_token") ||
+        localStorage.getItem("token");
+      if (!token) return;
+
+      fetch(`${API_BASE}/cycles/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((r) => r.json())
+        .then((data) => {
+          if (Array.isArray(data)) {
+            setCycleCount(data.length);
+            if (data.length >= 2) {
+              // already has history, send back to predict
+              navigate("/predict");
+            }
+          }
+        })
+        .catch((e) => console.error("failed to load cycles", e));
+    }, [navigate]);
 
     // ✅ Better parsing
     const parseCycleLengths = (text) => {

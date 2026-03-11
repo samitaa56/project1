@@ -21,21 +21,14 @@ class Cycle(models.Model):
     # ---------- User Input Fields ----------
     age = models.IntegerField(null=True, blank=True)
     bmi = models.FloatField(null=True, blank=True)
-
     life_stage = models.CharField(max_length=30, null=True, blank=True)
-
     tracking_duration = models.IntegerField(null=True, blank=True)
     pain_score = models.IntegerField(null=True, blank=True)
-
     avg_cycle_length = models.IntegerField(null=True, blank=True)
     cycle_length_variation = models.IntegerField(null=True, blank=True)
-
     avg_bleeding_days = models.IntegerField(null=True, blank=True)
     bleeding_volume_score = models.IntegerField(null=True, blank=True)
-
-    intermenstrual_episodes = models.IntegerField(null=True, blank=True)
     cycle_variation_coefficient = models.FloatField(null=True, blank=True)
-
     pattern_disruption_score = models.IntegerField(null=True, blank=True)
 
     # ---------- AI Prediction Outputs ----------
@@ -43,16 +36,12 @@ class Cycle(models.Model):
         max_length=20,
         choices=IRREGULARITY_CHOICES
     )
-
     irregularity_probability = models.FloatField()
-
-    # 🔥 IMPORTANT: ADD THIS FIELD (THIS FIXES YOUR ERROR)
     irregularity_type = models.CharField(
         max_length=50,
         null=True,
         blank=True
     )
-
     next_cycle_prediction = models.IntegerField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -87,9 +76,7 @@ class Symptom(models.Model):
     )
 
     date = models.DateField()
-
     symptom_name = models.CharField(max_length=100)
-
     severity = models.CharField(
         max_length=20,
         choices=SEVERITY_CHOICES,

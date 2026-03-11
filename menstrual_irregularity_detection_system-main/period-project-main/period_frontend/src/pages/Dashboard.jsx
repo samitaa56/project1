@@ -1,11 +1,33 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Chatbot from "../components/Chatbot";
 
+// base url constant is defined in multiple places; replicate here for simplicity
+const API_BASE = "http://127.0.0.1:8000/api";
+
 const Dashboard = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+
+  const [cycleCount, setCycleCount] = useState(null);
+
+  React.useEffect(() => {
+    const token =
+      localStorage.getItem("access") ||
+      localStorage.getItem("access_token") ||
+      localStorage.getItem("token");
+    if (!token) return;
+
+    fetch(`${API_BASE}/cycles/`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setCycleCount(data.length);
+      })
+      .catch((e) => console.error("failed to load cycles", e));
+  }, []);
 
   const handleLogout = () => {
     logout();
@@ -91,6 +113,28 @@ const Dashboard = () => {
                 Start Prediction
               </button>
             </div>
+
+            {/* Add history (only when there are fewer than two saved cycles) */}
+            {cycleCount !== null && cycleCount < 2 && (
+              <div className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition">
+                <div className="flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-teal-600 mb-6">
+                  <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                      d="M12 4v16m8-8H4" />
+                  </svg>
+                </div>
+                <h2 className="text-2xl font-bold mb-3">Add Cycle History</h2>
+                <p className="text-gray-600 mb-6">
+                  Enter at least two past cycle lengths so the AI can make accurate predictions.
+                </p>
+                <button
+                  onClick={() => navigate("/cycles/history")}
+                  className="w-full py-3 rounded-lg bg-gradient-to-r from-green-500 to-teal-600 text-white font-semibold hover:opacity-90"
+                >
+                  Add History
+                </button>
+              </div>
+            )}
 
             {/* Reports */}
             <div className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-xl transition">

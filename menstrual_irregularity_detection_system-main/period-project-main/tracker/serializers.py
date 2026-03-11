@@ -43,7 +43,11 @@ class SignupSerializer(serializers.ModelSerializer):
         fields = ("username", "email", "password")
 
     def create(self, validated_data):
-        return User.objects.create_user(**validated_data)
+        # Create user as inactive until they verify their email
+        user = User.objects.create_user(**validated_data)
+        user.is_active = False
+        user.save()
+        return user
 
 
 # ======================================================

@@ -15,7 +15,18 @@ const Signup = () => {
 
   const [error, setError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  // ✅ Email validation function
+  const validateEmail = (value) => {
+    // Stricter regex ensuring valid domain characters and a top-level domain of at least 2 characters
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(value)) {
+      return "Please enter a valid email address (e.g., name@example.com)";
+    }
+    return "";
+  };
 
   // ✅ Password validation function
   const validatePassword = (value) => {
@@ -40,6 +51,11 @@ const Signup = () => {
       const msg = validatePassword(value);
       setPasswordError(msg);
     }
+
+    if (name === "email") {
+      const msg = validateEmail(value);
+      setEmailError(msg);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -49,6 +65,11 @@ const Signup = () => {
     const pwdError = validatePassword(formData.password);
     setPasswordError(pwdError);
     if (pwdError) return;
+
+    // ✅ Email validation
+    const emError = validateEmail(formData.email);
+    setEmailError(emError);
+    if (emError) return;
 
     // ✅ Confirm password check
     if (formData.password !== formData.confirmPassword) {
@@ -97,9 +118,14 @@ const Signup = () => {
             placeholder="Email"
             value={formData.email}
             onChange={handleChange}
-            className="w-full border p-3 rounded"
+            className={`w-full border p-3 rounded ${emailError ? "border-red-500" : ""}`}
             required
           />
+
+          {/* 🔴 Email validation error */}
+          {emailError && (
+            <p className="text-red-600 text-sm">{emailError}</p>
+          )}
 
           <input
             name="password"

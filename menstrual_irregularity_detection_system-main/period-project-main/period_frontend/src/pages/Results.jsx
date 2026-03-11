@@ -107,7 +107,7 @@ const Results = () => {
       // 🩸 Bleeding data
       avg_bleeding_days: inputData.avg_bleeding_days,
       bleeding_volume_score: inputData.bleeding_volume_score,
-      intermenstrual_episodes: inputData.intermenstrual_episodes,
+      // intermenstrual_episodes is not stored on the server model
 
       // 🤖 AI outputs (Health Status)
       irregularity_prediction,
@@ -130,7 +130,15 @@ const Results = () => {
       navigate("/symptoms");
     } catch (err) {
       console.error(err.response?.data || err.message);
-      setError("Failed to save cycle");
+      if (err.response && err.response.data) {
+        // try to extract a useful message
+        const data = err.response.data;
+        if (data.error) setError(data.error);
+        else if (data.detail) setError(data.detail);
+        else setError(JSON.stringify(data));
+      } else {
+        setError("Failed to save cycle");
+      }
     } finally {
       setSaving(false);
     }

@@ -8,6 +8,11 @@ from rest_framework import status, generics
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 
+from django.core.mail import send_mail
+from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
+from django.utils.encoding import force_bytes, force_str
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.auth.models import User
 from .models import Cycle
 from .serializers import (
     CyclePredictionInputSerializer,
@@ -288,7 +293,45 @@ class SignupView(APIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
 
+        # Generate verification token
+        uidb64 = urlsafe_base64_encode(force_bytes(user.pk))
+        token = default_token_generator.make_token(user)
+
+        # Build verification URL (Frontend URL)
+        verification_url = f"http://localhost:3001/verify-email/{uidb64}/{token}"
+        
+        # Send Email
+        send_mail(
+            subject="Verify Your YourFlow Account",
+            message=f"Hi {user.username},\n\nPlease click the link below to verify your email address and activate your account:\n\n{verification_url}\n\nThank you!",
+            from_email="noreply@yourflow.com",
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+
         return Response(
-            {"message": "User created successfully", "username": user.username, "email": user.email},
+            {"message": "User created. Please check your email to verify your account.", "username": user.username, "email": user.email},
             status=status.HTTP_201_CREATED,
         )
+
+
+# ======================================================
+# Verify Email
+# ======================================================
+class VerifyEmailView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request, uidb64, token):
+        try:
+            uid = force_str(urlsafe_base64_decode(uidb64))
+            user = User.objects.get(pk=uid)
+        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+            user = None
+
+        if user is not None and default_token_generator.check_token(user, token):
+            user.is_active = True
+            user.save()
+            return Response({"message": "Email verified successfully. You can now log in."}, status=status.HTTP_200_OK)
+        else:
+            return Response({"error": "Invalid or expired verification link."}, status=status.HTTP_400_BAD_REQUEST)
+
